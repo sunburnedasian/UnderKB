@@ -24,3 +24,5 @@ This is a static site; it has no build step, backend, database, or environment v
 
 ## Privacy
 Image compression happens in the browser with the Canvas API. Your images are not uploaded to an UnderKB server.
+
+Deployment check: GitHub Pages source is configured to GitHub Actions.
