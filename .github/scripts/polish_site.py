@@ -2,6 +2,7 @@
 """Apply shared ClickCabinet UX, design and cleanup patches to the built site."""
 from __future__ import annotations
 import re
+import shutil
 import sys
 from pathlib import Path
 
@@ -88,10 +89,16 @@ def main() -> int:
         )
         new_tool.write_text(source, encoding="utf-8")
 
+    repository_root = Path(__file__).resolve().parents[2]
+    source_css = repository_root / "assets" / "cabinet.css"
+    source_js = repository_root / "assets" / "cabinet.js"
+    if not source_css.is_file() or not source_js.is_file():
+        raise RuntimeError("Shared UI source assets are missing from the repository.")
     css_path = root / "assets" / "cabinet.css"
     js_path = root / "assets" / "cabinet.js"
-    if not css_path.is_file() or not js_path.is_file():
-        raise RuntimeError("Shared UI assets must be present before the polish step.")
+    css_path.parent.mkdir(parents=True, exist_ok=True)
+    shutil.copy2(source_css, css_path)
+    shutil.copy2(source_js, js_path)
 
     pages = list(root.rglob("*.html"))
     changed = 0
@@ -99,6 +106,10 @@ def main() -> int:
         source = page.read_text(encoding="utf-8")
         # These were accidentally inserted as two visible characters instead of line breaks.
         source = source.replace(r"\n", "\n")
+        if page.relative_to(root).as_posix() == "privacy/index.html":
+            privacy_note = "<p>Saved and recently used tool shortcuts are stored in this browser only. They are not uploaded to ClickCabinet and can be cleared by removing this site's browser storage.</p>"
+            if privacy_note not in source:
+                source = source.replace("</main>", privacy_note + "</main>", 1)
 
         if MARKER not in source:
             css_href = Path(__import__("os").path.relpath(css_path, page.parent)).as_posix()
