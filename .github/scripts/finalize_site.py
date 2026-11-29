@@ -4,6 +4,7 @@ import re, sys
 root = Path(sys.argv[1] if len(sys.argv) > 1 else "_site")
 base = "https://sunburnedasian.github.io/UnderKB/"
 old = "https://sunburnedasian.github.io/ClickCabinet/"
+
 copy = {
 "base64-tool": ("Base64: uses and limitations", "Base64 represents data with a limited set of text characters. It is often used in JSON fields, configuration files, email formats and API payloads when a system expects text. Encoding is not encryption: anyone who has the encoded string can decode it, so do not use Base64 to protect passwords, private keys or confidential information. Enter ordinary text to encode, or paste a Base64 string to decode it. The decoded result is interpreted as UTF-8 text. Missing characters, extra spaces or a truncated value can make a string invalid. Base64 increases data size; it is not a compression format. This tool is intended for text snippets, not large binary files."),
 "image-converter": ("Choosing an image format", "JPG is widely supported and is often suitable for photographs and general uploads. PNG is useful for screenshots, crisp graphics and images that need transparency. WebP is a modern web format that can create compact images while retaining good visual quality. Select a source image, choose an output format and review the preview before saving. Lowering quality can reduce file size for lossy formats, but may create visible artefacts around text and fine edges. JPG does not support transparency, so check the background when converting an image with transparent areas. Changing a format does not guarantee a smaller file. For a strict upload-size limit, convert first, then use the image compressor and check the final size."),
@@ -25,42 +26,48 @@ titles = {
 "qr-code-generator": "Free QR Code Generator Online | ClickCabinet"
 }
 for f in root.rglob("*"):
-    if not f.is_file() or f.suffix.lower() not in {".html",".xml",".txt",".json",".webmanifest"}: continue
-    try: s=f.read_text(encoding="utf-8")
-    except UnicodeDecodeError: continue
-    s=s.replace(old,base).replace(old.rstrip("/"),base.rstrip("/"))
-    if f.suffix.lower()==".html":
-        rel=f.relative_to(root)
-        if rel.name=="index.html":
-            canonical=base if rel.parent==Path(".") else base+rel.parent.as_posix().rstrip("/")+"/"
-            s=re.sub(r'(<link[^>]*rel=["\\']canonical["\\'][^>]*href=["\\'])[^"\\']+(["\\'][^>]*>)',
-                     lambda m:m.group(1)+canonical+m.group(2),s,count=1,flags=re.I)
-            s=re.sub(r'(<link[^>]*href=["\\'])[^"\\']+(["\\'][^>]*rel=["\\']canonical["\\'][^>]*>)',
-                     lambda m:m.group(1)+canonical+m.group(2),s,count=1,flags=re.I)
-    f.write_text(s,encoding="utf-8")
+    if not f.is_file() or f.suffix.lower() not in {".html",".xml",".txt",".json",".webmanifest"}:
+        continue
+    try:
+        s = f.read_text(encoding="utf-8")
+    except UnicodeDecodeError:
+        continue
+    s = s.replace(old, base)
+    s = s.replace(old.rstrip("/"), base.rstrip("/"))
+    if f.suffix.lower() == ".html" and f.name == "index.html":
+        rel = f.relative_to(root)
+        canonical = base if rel.parent == Path(".") else base + rel.parent.as_posix().rstrip("/") + "/"
+        s = re.sub(r'(<link rel="canonical" href=")[^"]+(")', lambda m: m.group(1)+canonical+m.group(2), s, count=1, flags=re.I)
+        s = re.sub(r'(<meta property="og:url" content=")[^"]+(")', lambda m: m.group(1)+canonical+m.group(2), s, count=1, flags=re.I)
+    f.write_text(s, encoding="utf-8")
 
-marker="<!-- clickcabinet-editorial-copy-v1 -->"
-for slug,(heading,paragraph) in copy.items():
-    f=root/slug/"index.html"
-    if not f.exists(): raise SystemExit("Missing "+str(f))
-    s=f.read_text(encoding="utf-8")
+marker = "<!-- clickcabinet-editorial-copy-v1 -->"
+for slug, (heading, paragraph) in copy.items():
+    f = root / slug / "index.html"
+    if not f.exists():
+        raise SystemExit("Missing " + str(f))
+    s = f.read_text(encoding="utf-8")
     if marker not in s:
-        start=s.find('<section class="tool-notes">')
-        end=s.find("</section>",start)
-        if start<0 or end<0: raise SystemExit("tool-notes section missing in "+slug)
-        article=f'\n{marker}\n<article class="tool-note"><h3>{heading}</h3><p>{paragraph}</p></article>\n'
-        s=s[:end]+article+s[end:]
-    if slug in titles: s=re.sub(r"<title>.*?</title>",f"<title>{titles[slug]}</title>",s,count=1,flags=re.I|re.S)
-    f.write_text(s,encoding="utf-8")
+        start = s.find('<section class="tool-notes">')
+        end = s.find("</section>", start)
+        if start < 0 or end < 0:
+            raise SystemExit("tool-notes section missing in " + slug)
+        article = "\\n" + marker + '\\n<article class="tool-note"><h3>' + heading + "</h3><p>" + paragraph + "</p></article>\\n"
+        s = s[:end] + article + s[end:]
+    if slug in titles:
+        s = re.sub(r"<title>.*?</title>", "<title>"+titles[slug]+"</title>", s, count=1, flags=re.I|re.S)
+    f.write_text(s, encoding="utf-8")
 
-f=root/"compress-image-to-20kb"/"index.html"
+f = root / "compress-image-to-20kb" / "index.html"
 if f.exists():
-    s=f.read_text(encoding="utf-8")
-    s=re.sub(r'(<meta\\s+name=["\\']description["\\']\\s+content=["\\'])[^"\\']*(["\\'])',
-      r'\\1Compress an image to 20 KB or less for forms and uploads. Reduce JPG, PNG or WebP images in your browser.\\2',s,count=1,flags=re.I)
-    f.write_text(s,encoding="utf-8")
+    s = f.read_text(encoding="utf-8")
+    s = re.sub(r'(<meta name="description" content=")[^"]+(")',
+      r'\1Compress an image to 20 KB or less for forms and uploads. Reduce JPG, PNG or WebP images in your browser.\2',
+      s, count=1, flags=re.I)
+    f.write_text(s, encoding="utf-8")
 
 for f in root.rglob("*.html"):
-    s=f.read_text(encoding="utf-8")
-    if old in s: raise SystemExit("Old canonical base remains: "+str(f))
-print("Normalized Pages canonical URLs and added helpful copy to "+str(len(copy))+" tool pages.")
+    s = f.read_text(encoding="utf-8")
+    if old in s:
+        raise SystemExit("Old canonical base remains: " + str(f))
+print("Normalized canonical URLs and added page guidance to " + str(len(copy)) + " tools.")
