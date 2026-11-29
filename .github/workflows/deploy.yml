@@ -63,7 +63,7 @@ jobs:
           assert len(pages) >= 30, f"Expected at least 30 HTML pages, found {len(pages)}"
           for page in pages:
               html = page.read_text(encoding="utf-8")
-              assert r"\\n" not in html, f"Visible newline escape remains in {page}"
+              assert r"\n" not in html, f"Visible newline escape remains in {page}"
               assert "cabinet.css" in html, f"Shared stylesheet missing from {page}"
               assert "cabinet.js" in html, f"Shared interface script missing from {page}"
           print(f"Validated shared UI assets and HTML cleanup on {len(pages)} pages.")
