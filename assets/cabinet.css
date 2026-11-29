@@ -335,3 +335,14 @@ input[type="file"]::file-selector-button {
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; animation-duration: .01ms !important; }
 }
+/* ClickCabinet identity and tool icon system */
+.brand-mark { overflow: visible; background: transparent; border-radius: 0; }
+.brand-mark img { display: block; width: 100%; height: 100%; object-fit: contain; }
+.site-footer .brand-mark { width: 30px; height: 30px; flex-basis: 30px; }
+.tool-icon { display: grid; place-items: center; width: 44px; height: 44px; min-width: 44px; flex: 0 0 44px; border: 1px solid #dce8de; border-radius: 12px; background: linear-gradient(145deg,#f0f6ef,#e4eee5); color: #25684d; }
+.tool-icon svg { display: block; width: 25px; height: 25px; }
+.tool-card { gap: 14px; transition: border-color .18s ease, transform .18s ease, box-shadow .18s ease; }
+.tool-card:hover { box-shadow: 0 8px 22px rgba(23,37,31,.07); }
+.cc-tool-heading-icon { display: grid; place-items: center; width: 48px; height: 48px; margin: 2px 0 14px; border: 1px solid #dce8de; border-radius: 14px; background: linear-gradient(145deg,#f0f6ef,#e4eee5); color: #25684d; }
+.cc-tool-heading-icon svg { width: 27px; height: 27px; fill: none; stroke: currentColor; stroke-width: 1.65; stroke-linecap: round; stroke-linejoin: round; }
+@media (max-width: 480px) { .tool-icon { width: 42px; height: 42px; min-width: 42px; flex-basis: 42px; } }
