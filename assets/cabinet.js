@@ -28,6 +28,15 @@
   const isHome = !slug;
   const isInfoPage = ["about", "privacy", "404"].includes(slug);
 
+  const assetBase = new URL(".", document.currentScript.src);
+  const iconSprite = new URL("tool-icons.svg", assetBase).href;
+  const brandImage = new URL("brand-mark.svg", assetBase).href;
+  function renderIdentityAndIcons() {
+    document.querySelectorAll(".brand-mark").forEach(mark => { const img = document.createElement("img"); img.src = brandImage; img.alt = ""; img.width = 38; img.height = 38; img.decoding = "async"; mark.replaceChildren(img); mark.setAttribute("aria-hidden", "true"); });
+    document.querySelectorAll(".tool-card[href]").forEach(card => { const key = (card.getAttribute("href") || "").replace(/\\/+$/, "").split("/").pop(); const icon = card.querySelector(".tool-icon"); if (!icon || !key) return; const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg"); svg.setAttribute("viewBox", "0 0 24 24"); svg.setAttribute("aria-hidden", "true"); const use = document.createElementNS("http://www.w3.org/2000/svg", "use"); use.setAttribute("href", iconSprite + "#icon-" + key); svg.appendChild(use); icon.replaceChildren(svg); icon.setAttribute("aria-hidden", "true"); });
+    const heading = document.querySelector(".tool-heading"); if (heading && !isInfoPage && !heading.querySelector(".cc-tool-heading-icon")) { const eyebrow = heading.querySelector(".eyebrow"); if (eyebrow) { const badge = document.createElement("span"); badge.className = "cc-tool-heading-icon"; badge.setAttribute("aria-hidden", "true"); const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg"); svg.setAttribute("viewBox", "0 0 24 24"); const use = document.createElementNS("http://www.w3.org/2000/svg", "use"); use.setAttribute("href", iconSprite + "#icon-" + slug); svg.appendChild(use); badge.appendChild(svg); eyebrow.insertAdjacentElement("beforebegin", badge); } }
+  }
+
   const aliases = {
     "image-compressor": "reduce image file size, compress photo, kb, mb, target size, shrink image",
     "image-resizer": "resize photo, dimensions, pixels, width, height, scale",
@@ -171,6 +180,7 @@
   }
 
   const state = recordRecent(readState());
+  renderIdentityAndIcons();
   addSearchAliases();
   addSaveControl(state);
   renderShortcuts();
