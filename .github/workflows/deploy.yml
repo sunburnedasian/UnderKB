@@ -45,6 +45,30 @@ jobs:
           tar -tJf /tmp/clickcabinet-overlay.tar.xz
           tar -xJf /tmp/clickcabinet-overlay.tar.xz -C _site/
 
+      - name: Apply shared design system and clean up tool modules
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 -m py_compile .github/scripts/polish_site.py
+          python3 .github/scripts/polish_site.py _site
+          node --check _site/assets/cabinet.js
+          node --check _site/assets/hub.js
+          node --check _site/assets/tool.js
+          node --check _site/tool.js
+          node --check _site/app.js
+          python3 - <<'PY'
+          from pathlib import Path
+          root = Path("_site")
+          pages = list(root.rglob("*.html"))
+          assert len(pages) >= 30, f"Expected at least 30 HTML pages, found {len(pages)}"
+          for page in pages:
+              html = page.read_text(encoding="utf-8")
+              assert r"\\n" not in html, f"Visible newline escape remains in {page}"
+              assert "cabinet.css" in html, f"Shared stylesheet missing from {page}"
+              assert "cabinet.js" in html, f"Shared interface script missing from {page}"
+          print(f"Validated shared UI assets and HTML cleanup on {len(pages)} pages.")
+          PY
+
           for required in index.html assets/hub.css assets/hub.js assets/tool.js robots.txt sitemap.xml \
             image-compressor/index.html image-resizer/index.html image-converter/index.html image-rotator/index.html \
             merge-pdf/index.html split-pdf/index.html word-counter/index.html json-formatter/index.html \
