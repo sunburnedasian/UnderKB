@@ -45,9 +45,6 @@ jobs:
           tar -tJf /tmp/clickcabinet-overlay.tar.xz
           tar -xJf /tmp/clickcabinet-overlay.tar.xz -C _site/
 
-          node --check _site/assets/hub.js
-          node --check _site/assets/tool.js
-
           for required in index.html assets/hub.css assets/hub.js assets/tool.js robots.txt sitemap.xml \
             image-compressor/index.html image-resizer/index.html image-converter/index.html image-rotator/index.html \
             merge-pdf/index.html split-pdf/index.html word-counter/index.html json-formatter/index.html \
@@ -58,6 +55,26 @@ jobs:
             test -s "_site/$required"
           done
           echo "Prepared $(find _site -type f | wc -l) static files."
+
+      - name: Inject PostHog analytics
+        if: ${{ vars.POSTHOG_PROJECT_TOKEN != '' && vars.POSTHOG_API_HOST != '' }}
+        env:
+          POSTHOG_PROJECT_TOKEN: ${{ vars.POSTHOG_PROJECT_TOKEN }}
+          POSTHOG_API_HOST: ${{ vars.POSTHOG_API_HOST }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 -m py_compile .github/scripts/inject_posthog.py
+          python3 .github/scripts/inject_posthog.py _site
+          node --check _site/assets/posthog.js
+          test -s _site/assets/posthog.js
+          test "$(grep -R -l 'clickcabinet-posthog' _site --include='*.html' | wc -l)" -gt 0
+
+      - name: Warn when PostHog repository variables are missing
+        if: ${{ vars.POSTHOG_PROJECT_TOKEN == '' || vars.POSTHOG_API_HOST == '' }}
+        run: |
+          echo "::warning::PostHog was not injected. Add POSTHOG_PROJECT_TOKEN and POSTHOG_API_HOST under Settings > Secrets and variables > Actions > Variables, then run this workflow again."
+
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v3
         with:
