@@ -70,4 +70,20 @@ for f in root.rglob("*.html"):
     s = f.read_text(encoding="utf-8")
     if old in s:
         raise SystemExit("Old canonical base remains: " + str(f))
+for slug, title in {
+    "compress-image-to-20kb": "Compress an Image to 20 KB | ClickCabinet",
+    "compress-image-to-50kb": "Compress an Image to 50 KB | ClickCabinet",
+    "compress-image-to-100kb": "Compress an Image to 100 KB | ClickCabinet",
+    "image-compressor": "Image Compressor to 20-200 KB | ClickCabinet"
+}.items():
+    page = root / slug / "index.html"
+    if page.exists():
+        html = page.read_text(encoding="utf-8")
+        low = html.lower()
+        start = low.find("<title>")
+        end = low.find("</title>", start)
+        if start >= 0 and end >= 0:
+            html = html[:start] + "<title>" + title + "</title>" + html[end + 8:]
+            page.write_text(html, encoding="utf-8")
+
 print("Normalized canonical URLs and added page guidance to " + str(len(copy)) + " tools.")
