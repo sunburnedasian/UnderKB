@@ -130,6 +130,15 @@ def main() -> int:
     shutil.copy2(source_css, css_path)
     shutil.copy2(source_js, js_path)
 
+    source_mark = repository_root / "assets" / "brand-mark.svg"
+    source_icons = repository_root / "assets" / "tool-icons.svg"
+    if not source_mark.is_file() or not source_icons.is_file():
+        raise RuntimeError("Brand mark or tool icon sprite is missing from the repository.")
+    shutil.copy2(source_mark, root / "assets" / "brand-mark.svg")
+    shutil.copy2(source_icons, root / "assets" / "tool-icons.svg")
+    shutil.copy2(source_mark, root / "favicon.svg")
+    shutil.copy2(source_mark, root / "assets" / "favicon.svg")
+
     pages = list(root.rglob("*.html"))
     changed = 0
     for page in pages:
