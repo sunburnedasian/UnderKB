@@ -1,4 +1,4 @@
-name: Deploy UnderKB to GitHub Pages
+name: Deploy ClickCabinet to GitHub Pages
 
 on:
   push:
@@ -23,51 +23,28 @@ jobs:
     steps:
       - name: Check out repository
         uses: actions/checkout@v4
-
       - name: Configure GitHub Pages
         uses: actions/configure-pages@v5
-
-      - name: Rebuild static site from upload bundle
+      - name: Rebuild static site from source bundle
         shell: bash
         run: |
           set -euo pipefail
           mkdir -p _site
-          cat site_bundle_*.b64 | base64 --decode > /tmp/underkb-site.zip
-          # One entry in the uploaded ZIP has a CRC mismatch. Keep all valid
-          # entries, then replace the affected 200 KB landing page below.
-          unzip -oq /tmp/underkb-site.zip -d /tmp/underkb || true
-          test -s /tmp/underkb/underkb-site/index.html
-          test -s /tmp/underkb/underkb-site/app.js
-          test -s /tmp/underkb/underkb-site/styles.css
-          cp -a /tmp/underkb/underkb-site/. _site/
-          mkdir -p _site/compress-image-to-200kb
-          cat > _site/compress-image-to-200kb/index.html <<'HTML'
-          <!doctype html>
-          <html lang="en"><head>
-          <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-          <meta name="theme-color" content="#f7f8f5">
-          <link rel="canonical" href="https://sunburnedasian.github.io/UnderKB/compress-image-to-200kb/">
-          <meta name="description" content="Compress an image to 200 KB or less in your browser. Free JPG, PNG and WebP image compressor. Your images stay on your device.">
-          <title>Compress an image to under 200 KB online — UnderKB</title>
-          <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="../styles.css">
-          </head><body>
-          <header class="site-header"><a class="brand" href="../"><span class="brand-mark">u<span>.</span></span><span>underkb</span></a><nav class="top-nav"><a href="../#how-it-works">How it works</a><a href="../#faq">FAQ</a><a class="nav-pill" href="../?size=200#compressor">Open tool ↗</a></nav></header>
-          <main>
-          <section class="hero"><div class="eyebrow"><span class="live-dot"></span> FREE IMAGE SIZE TOOL <span class="eyebrow-sep">/</span> NO UPLOADS</div><h1>Compress an image<br><span>to under 200 KB.</span></h1><p class="hero-copy">Reduce an image to 200 KB or less without installing software. UnderKB compresses JPG, PNG and WebP files directly on your device.</p><div class="hero-proof"><span>✓ Runs on your device</span><span>✓ JPG, PNG &amp; WebP</span><span>✓ Free, always</span></div><a class="seo-callout" href="../?size=200#compressor">Compress an image to 200 KB ↑</a></section>
-          <section class="seo-intro content-section"><div class="section-kicker">THE 200 KB IMAGE GUIDE</div><h2>How to get an image under 200 KB</h2><p>A 200 KB limit leaves more room for detail than smaller file-size restrictions. UnderKB tries to preserve the original dimensions and visual quality first. You can also choose a maximum longest edge when you need a specific image size.</p><p>Open the compressor, add your JPG, PNG or WebP image, and make sure the maximum file size is set to 200 KB. The image is processed locally in your browser. The original file remains unchanged.</p><a class="seo-callout" href="../?size=200#compressor">Open the 200 KB compressor →</a></section>
-          <section class="content-section faq-section"><div class="section-kicker">GOOD TO KNOW</div><h2>About the 200 KB limit.</h2><div class="faq-list"><details open><summary>Is 200 KB a maximum or exact target?</summary><p>It is a maximum. Your final file may be smaller. UnderKB aims to preserve as much image quality as possible while remaining under the limit.</p></details><details><summary>Are my photos uploaded?</summary><p>No. The compressor uses browser image and canvas features. The image is not sent to an UnderKB application server.</p></details><details><summary>What if the image cannot fit?</summary><p>Very detailed images may need their dimensions reduced to meet a strict file-size limit. Try a larger limit or allow more resizing.</p></details></div></section>
-          </main><footer class="site-footer"><a class="brand" href="../"><span class="brand-mark">u<span>.</span></span><span>underkb</span></a><span class="footer-copy">Small files. No fuss. © 2026 UnderKB</span><div class="footer-links"><a href="../privacy/">Privacy</a><a href="../">Home</a></div></footer></body></html>
-          HTML
-          for required in index.html app.js styles.css robots.txt sitemap.xml compress-image-to-20kb/index.html compress-image-to-50kb/index.html compress-image-to-100kb/index.html compress-image-to-200kb/index.html privacy/index.html; do
+          cat site_bundle_*.b64 | base64 --decode > /tmp/clickcabinet-site.zip
+          unzip -t /tmp/clickcabinet-site.zip
+          rm -rf /tmp/clickcabinet
+          mkdir -p /tmp/clickcabinet
+          unzip -q /tmp/clickcabinet-site.zip -d /tmp/clickcabinet
+          test -s /tmp/clickcabinet/underkb-site/index.html
+          cp -a /tmp/clickcabinet/underkb-site/. _site/
+          for required in index.html styles.css app.js toolkit.css hub.js tool.js robots.txt sitemap.xml image-compressor/index.html image-resizer/index.html image-converter/index.html image-rotator/index.html merge-pdf/index.html split-pdf/index.html word-counter/index.html json-formatter/index.html base64-tool/index.html qr-code-generator/index.html privacy/index.html; do
             test -s "_site/$required"
           done
           echo "Prepared $(find _site -type f | wc -l) static files."
-
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v3
         with:
           path: _site
-
       - name: Deploy to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v4
