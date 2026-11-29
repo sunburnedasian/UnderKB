@@ -24,6 +24,10 @@
     return event;
   }
 
+  var savedConsent = null;
+  try { savedConsent = window.localStorage.getItem("cc_analytics_consent"); } catch (_) {}
+  var analyticsConsentGiven = savedConsent === "accepted";
+
   posthog.init(__POSTHOG_PROJECT_TOKEN__, {
     api_host: __POSTHOG_API_HOST__,
     defaults: "2026-08-30",
@@ -32,6 +36,7 @@
     capture_pageleave: true,
     capture_exceptions: true,
     disable_session_recording: true,
+    opt_out_capturing_by_default: !analyticsConsentGiven,
     before_send: beforeSend
   });
 
@@ -153,18 +158,58 @@
     observer.observe(document.documentElement, { childList: true, subtree: true });
   }
 
+  function setAnalyticsConsent(allowed) {
+    try { window.localStorage.setItem("cc_analytics_consent", allowed ? "accepted" : "declined"); } catch (_) {}
+    if (allowed) {
+      posthog.opt_in_capturing();
+      posthog.capture("$pageview");
+      if (isToolPage) capture("tool_page_opened");
+    } else {
+      posthog.opt_out_capturing();
+    }
+    var status = document.getElementById("cc-analytics-status");
+    if (status) status.textContent = allowed
+      ? "Analytics are enabled on this browser."
+      : "Analytics are disabled on this browser.";
+    var banner = document.getElementById("cc-analytics-banner");
+    if (banner) banner.remove();
+  }
+
   function bindAnalyticsControls() {
     var off = document.getElementById("cc-analytics-opt-out");
     var on = document.getElementById("cc-analytics-opt-in");
-    var status = document.getElementById("cc-analytics-status");
-    if (off) off.addEventListener("click", function () {
-      posthog.opt_out_capturing();
-      if (status) status.textContent = "Analytics are disabled on this browser.";
-    });
-    if (on) on.addEventListener("click", function () {
-      posthog.opt_in_capturing();
-      if (status) status.textContent = "Analytics are enabled on this browser.";
-    });
+    if (off) off.addEventListener("click", function () { setAnalyticsConsent(false); });
+    if (on) on.addEventListener("click", function () { setAnalyticsConsent(true); });
+
+    var choice = null;
+    try { choice = window.localStorage.getItem("cc_analytics_consent"); } catch (_) {}
+    if (choice !== "accepted" && choice !== "declined") {
+      var banner = document.createElement("aside");
+      banner.id = "cc-analytics-banner";
+      banner.setAttribute("role", "dialog");
+      banner.setAttribute("aria-label", "Analytics preferences");
+      banner.style.cssText = "position:fixed;z-index:99999;left:16px;right:16px;bottom:16px;max-width:760px;margin:0 auto;padding:16px 18px;background:#fff;color:#171717;border:1px solid #aaa;border-radius:12px;box-shadow:0 8px 32px rgba(0,0,0,.18);font:14px/1.5 system-ui,sans-serif";
+      var message = document.createElement("p");
+      message.textContent = "Allow optional analytics? This helps us understand which tools are used. We do not send file names, file contents or text you type into tools. You can change this choice later on the Privacy page.";
+      message.style.margin = "0 0 12px";
+      var controls = document.createElement("div");
+      controls.style.cssText = "display:flex;flex-wrap:wrap;gap:8px";
+      var accept = document.createElement("button");
+      accept.type = "button";
+      accept.textContent = "Allow analytics";
+      accept.style.cssText = "padding:8px 13px;border:1px solid #222;border-radius:7px;background:#222;color:#fff;cursor:pointer";
+      accept.addEventListener("click", function () { setAnalyticsConsent(true); });
+      var decline = document.createElement("button");
+      decline.type = "button";
+      decline.textContent = "Reject optional analytics";
+      decline.style.cssText = "padding:8px 13px;border:1px solid #888;border-radius:7px;background:#fff;color:#222;cursor:pointer";
+      decline.addEventListener("click", function () { setAnalyticsConsent(false); });
+      controls.appendChild(accept);
+      controls.appendChild(decline);
+      banner.appendChild(message);
+      banner.appendChild(controls);
+      document.body.appendChild(banner);
+    }
   }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", bindAnalyticsControls);
   else bindAnalyticsControls();
