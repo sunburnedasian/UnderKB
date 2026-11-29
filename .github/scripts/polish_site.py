@@ -44,6 +44,36 @@ def main() -> int:
             "s.onerror=()=>{s.remove();reject(new Error('Could not load the helper library. Check your internet connection and try again.'));};",
             "legacy helper-script retry handling"
         )
+        source = replace_required(
+            source,
+            "file.addEventListener('change',()=>{clearDownload();hideStatus();const f=file.files?.[0];if(!f)return;",
+            "file.addEventListener('change',()=>{clearDownload();hideStatus();image=null;preview.hidden=true;go.disabled=true;if(objectUrl){URL.revokeObjectURL(objectUrl);objectUrl=null;}const f=file.files?.[0];if(!f)return;",
+            "stale image preview reset"
+        )
+        source = replace_required(
+            source,
+            "const name=(file.files[0].name.replace(/\\.[^.]+$/,'')||'image')+'-'+tool.replace('image-','')+'.'+ext(format);",
+            "const name=(file.files[0].name.replace(/\\.[^.]+$/,'')||'image')+'-'+tool.replace('image-','')+'.'+ext(blob.type);",
+            "actual image output extension"
+        )
+        source = replace_required(
+            source,
+            "if(tool==='qr-code-generator'){\n $('make-qr').addEventListener('click',async()=>{try{const value=",
+            "if(tool==='qr-code-generator'){\n $('make-qr').addEventListener('click',async()=>{const canvas=$('qr-canvas'),download=$('download-qr');canvas.hidden=true;download.hidden=true;download.removeAttribute('href');try{const value=",
+            "stale QR output reset"
+        )
+        source = replace_required(
+            source,
+            "const QR=await loadScript('https://cdn.jsdelivr.net/npm/qrcode@1.5.4/build/qrcode.min.js','QRCode');const canvas=$('qr-canvas'),size=",
+            "const QR=await loadScript('https://cdn.jsdelivr.net/npm/qrcode@1.5.4/build/qrcode.min.js','QRCode');const size=",
+            "QR canvas binding reuse"
+        )
+        source = replace_required(
+            source,
+            "const dl=$('download-qr');dl.href=canvas.toDataURL('image/png');dl.hidden=false;",
+            "download.href=canvas.toDataURL('image/png');download.hidden=false;",
+            "QR download binding reuse"
+        )
         old_tool.write_text(source, encoding="utf-8")
 
     # Harden the newer tool module: retryable script loading, failed-image URL cleanup,
