@@ -12,9 +12,9 @@ MARKER = "<!-- clickcabinet-posthog -->"
 PRIVACY = """
 <section id="cc-analytics-privacy" aria-labelledby="cc-analytics-heading" style="max-width:760px;margin:2.5rem auto;padding:1.25rem;border:1px solid #d8d8d8;border-radius:12px;line-height:1.6">
   <h2 id="cc-analytics-heading">Website analytics</h2>
-  <p>ClickCabinet uses PostHog to understand site visits, referral sources, tool usage and website performance. Analytics may include page paths, browser and device details, referral and campaign information, approximate location, performance measurements, and which tool actions were used.</p>
+  <p>ClickCabinet uses PostHog for optional site analytics. No analytics events are sent until you choose “Allow analytics”. If accepted, analytics may include page paths, browser and device details, referral and campaign information, approximate location, performance measurements, and which tool actions were used.</p>
   <p>Our custom tool events record file counts, aggregate file sizes and file extensions, but do not send file names, file contents, text typed into tools, or the actual words entered into the tool search. IP addresses are anonymized in the PostHog project. Session recordings and browser console-log capture are disabled.</p>
-  <p>PostHog may use browser storage to distinguish visits and returning browsers. Analytics data is processed by PostHog for site measurement. You can disable or re-enable analytics on this browser below.</p>
+  <p>After you accept, PostHog may use browser storage to distinguish visits and returning browsers. You can reject or later disable analytics on this browser, or enable it again, using the controls below.</p>
   <div style="display:flex;flex-wrap:wrap;gap:.6rem;margin:.8rem 0">
     <button id="cc-analytics-opt-out" type="button">Disable analytics on this browser</button>
     <button id="cc-analytics-opt-in" type="button">Enable analytics on this browser</button>
