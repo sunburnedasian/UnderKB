@@ -25,21 +25,36 @@ jobs:
         uses: actions/checkout@v4
       - name: Configure GitHub Pages
         uses: actions/configure-pages@v5
-      - name: Rebuild static site from source bundle
+      - name: Rebuild the original site and add ClickCabinet tools
         shell: bash
         run: |
           set -euo pipefail
           mkdir -p _site
-          cat site_bundle_*.b64 | base64 --decode > /tmp/clickcabinet-site.zip
-          unzip -t /tmp/clickcabinet-site.zip
-          rm -rf /tmp/clickcabinet
-          mkdir -p /tmp/clickcabinet
-          unzip -q /tmp/clickcabinet-site.zip -d /tmp/clickcabinet
-          test -s /tmp/clickcabinet/underkb-site/index.html
-          cp -a /tmp/clickcabinet/underkb-site/. _site/
+          cat site_bundle_*.b64 | base64 --decode > /tmp/original-site.zip
+          unzip -t /tmp/original-site.zip
+          rm -rf /tmp/original-site
+          mkdir -p /tmp/original-site
+          unzip -q /tmp/original-site.zip -d /tmp/original-site
+          test -s /tmp/original-site/underkb-site/index.html
+          cp -a /tmp/original-site/underkb-site/. _site/
           python3 -m py_compile .github/scripts/finalize_site.py
           python3 .github/scripts/finalize_site.py _site
-          for required in index.html styles.css app.js toolkit.css hub.js tool.js robots.txt sitemap.xml image-compressor/index.html image-resizer/index.html image-converter/index.html image-rotator/index.html merge-pdf/index.html split-pdf/index.html word-counter/index.html json-formatter/index.html base64-tool/index.html qr-code-generator/index.html privacy/index.html; do
+
+          # Overlay the ClickCabinet homepage, design assets and 12 new tools.
+          cat site_src_bundle.zip.b64 site_src_bundle_01.tar.xz.b64 site_src_bundle_02.tar.xz.b64 | base64 --decode > /tmp/clickcabinet-overlay.tar.xz
+          tar -tJf /tmp/clickcabinet-overlay.tar.xz
+          tar -xJf /tmp/clickcabinet-overlay.tar.xz -C _site/
+
+          node --check _site/assets/hub.js
+          node --check _site/assets/tool.js
+
+          for required in index.html assets/hub.css assets/hub.js assets/tool.js robots.txt sitemap.xml \
+            image-compressor/index.html image-resizer/index.html image-converter/index.html image-rotator/index.html \
+            merge-pdf/index.html split-pdf/index.html word-counter/index.html json-formatter/index.html \
+            base64-tool/index.html qr-code-generator/index.html image-cropper/index.html image-watermark/index.html \
+            image-metadata/index.html image-to-pdf/index.html rotate-pdf/index.html reorder-pdf/index.html \
+            pdf-to-images/index.html case-converter/index.html url-encoder/index.html uuid-generator/index.html \
+            unit-converter/index.html file-info/index.html about/index.html privacy/index.html; do
             test -s "_site/$required"
           done
           echo "Prepared $(find _site -type f | wc -l) static files."
