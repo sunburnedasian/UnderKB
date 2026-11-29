@@ -37,6 +37,7 @@ jobs:
           unzip -q /tmp/clickcabinet-site.zip -d /tmp/clickcabinet
           test -s /tmp/clickcabinet/underkb-site/index.html
           cp -a /tmp/clickcabinet/underkb-site/. _site/
+          python3 .github/scripts/finalize_site.py _site
           for required in index.html styles.css app.js toolkit.css hub.js tool.js robots.txt sitemap.xml image-compressor/index.html image-resizer/index.html image-converter/index.html image-rotator/index.html merge-pdf/index.html split-pdf/index.html word-counter/index.html json-formatter/index.html base64-tool/index.html qr-code-generator/index.html privacy/index.html; do
             test -s "_site/$required"
           done
