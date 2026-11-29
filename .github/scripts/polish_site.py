@@ -106,6 +106,11 @@ def main() -> int:
         source = page.read_text(encoding="utf-8")
         # These were accidentally inserted as two visible characters instead of line breaks.
         source = source.replace(r"\n", "\n")
+        if page.name == "404.html":
+            if not re.search(r'<meta\\s+name=["\\']description["\\']', source, flags=re.IGNORECASE):
+                source = source.replace("</head>", '<meta name="description" content="The page you requested could not be found. Browse the ClickCabinet tools directory."></head>', 1)
+            if not re.search(r'<meta\\s+name=["\\']robots["\\']', source, flags=re.IGNORECASE):
+                source = source.replace("</head>", '<meta name="robots" content="noindex,follow"></head>', 1)
         if page.relative_to(root).as_posix() == "privacy/index.html":
             privacy_note = "<p>Saved and recently used tool shortcuts are stored in this browser only. They are not uploaded to ClickCabinet and can be cleared by removing this site's browser storage.</p>"
             if privacy_note not in source:
