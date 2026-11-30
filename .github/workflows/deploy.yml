@@ -51,6 +51,8 @@ jobs:
           set -euo pipefail
           python3 -m py_compile .github/scripts/polish_site.py
           python3 .github/scripts/polish_site.py _site
+          python3 -m py_compile .github/scripts/generate_sitemap.py
+          python3 .github/scripts/generate_sitemap.py _site
           node --check _site/assets/cabinet.js
           node --check _site/assets/hub.js
           node --check _site/assets/tool.js
