@@ -69,7 +69,11 @@ jobs:
           print(f"Validated shared UI assets and HTML cleanup on {len(pages)} pages.")
           PY
 
-          for required in index.html assets/hub.css assets/hub.js assets/tool.js robots.txt sitemap.xml \
+          # Keep the Google Search Console verification file at the published site root.
+          cp googlecac7c05e52891451.html _site/googlecac7c05e52891451.html
+          test "$(cat _site/googlecac7c05e52891451.html)" = "google-site-verification: googlecac7c05e52891451.html"
+
+          for required in index.html googlecac7c05e52891451.html assets/hub.css assets/hub.js assets/tool.js robots.txt sitemap.xml \
             image-compressor/index.html image-resizer/index.html image-converter/index.html image-rotator/index.html \
             merge-pdf/index.html split-pdf/index.html word-counter/index.html json-formatter/index.html \
             base64-tool/index.html qr-code-generator/index.html image-cropper/index.html image-watermark/index.html \
