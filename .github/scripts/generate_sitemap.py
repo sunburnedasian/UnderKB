@@ -29,9 +29,9 @@ def main() -> int:
             continue
 
         html = page.read_text(encoding="utf-8")
-        head = re.search(r"<head\\b[^>]*>(.*?)</head\\s*>", html, flags=re.I | re.S)
+        head = re.search(r"<head\b[^>]*>(.*?)</head\s*>", html, flags=re.I | re.S)
         if head and re.search(
-            r'<meta\\b[^>]*name=["\\']robots["\\'][^>]*content=["\\'][^"\\']*noindex',
+            r"""<meta\b[^>]*name=["']robots["'][^>]*content=["'][^"']*noindex""",
             head.group(1),
             flags=re.I,
         ):
@@ -64,7 +64,7 @@ def main() -> int:
     lines = robots.read_text(encoding="utf-8").splitlines()
     sitemap_lines = [line for line in lines if not line.strip().lower().startswith("sitemap:")]
     sitemap_lines.append("Sitemap: " + SITEMAP_URL)
-    robots.write_text("\\n".join(sitemap_lines).rstrip() + "\\n", encoding="utf-8")
+    robots.write_text("\n".join(sitemap_lines).rstrip() + "\n", encoding="utf-8")
 
     # Re-read the XML to catch malformed output before deploying.
     parsed = ET.parse(root / "sitemap.xml")
